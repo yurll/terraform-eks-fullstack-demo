@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stocks-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: stocks-api
+  template:
+    metadata:
+      labels:
+        app: stocks-api
+    spec:
+      serviceAccountName: stocks-api-sa
+      initContainers:
+      - name: db-seed
+        image: mysql:8.0
+        env:
+        - name: MYSQL_HOST
+          value: <rds-endpoint>
+        - name: MYSQL_USER
+          valueFrom:
+            secretKeyRef:
+              name: rds-db-credentials
+              key: username
+        - name: MYSQL_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: rds-db-credentials
+              key: password
+        command: ['sh', '-c']
+        args:
+        - |
+          echo "Waiting for database..."
+          until mysql -h $MYSQL_HOST -u $MYSQL_USER -p$MYSQL_PASSWORD -e 'select 1'; do
+            sleep 1
+          done
+          echo "Database is up. Running seed script..."
+          mysql -h $MYSQL_HOST -u $MYSQL_USER -p$MYSQL_PASSWORD -e 'CREATE DATABASE IF NOT EXISTS stocks'
+          mysql -h $MYSQL_HOST -u $MYSQL_USER -p$MYSQL_PASSWORD stocks < /scripts/demo_data.sql
+        volumeMounts:
+        - name: db-seed-volume
+          mountPath: /scripts
+          readOnly: true
+        - name: rds-db-credentials
+          mountPath: "/mnt/secrets-store"
+          readOnly: true
+      containers:
+      - name: stocks-api
+        image: cloudacademydevops/stocks-api:latest
+        env:
+        - name: DB_CONNSTR
+          value: <jdbc:mysql://host:3306/stocks>
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: rds-db-credentials
+              key: username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: rds-db-credentials
+              key: password
+      volumes:
+      - name: db-seed-volume
+        configMap:
+          name: db-seed-script
+      - name: rds-db-credentials
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: aws-secrets

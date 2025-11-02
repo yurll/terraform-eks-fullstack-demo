@@ -1,0 +1,11 @@
+aws_account = {
+  account_id = "123456789012"
+  region     = "eu-west-1"
+}
+tfstate_bucket_name = "demo-terraform-eks-fullstack-abc123"
+domain_name         = "eks-fullstack-demo.example.com"
+dev_domain_prefix   = "dev"
+env_tags = {
+  Environment = "dev"
+}
+vpc_cidr = "10.0.0.0/16"

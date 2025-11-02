@@ -1,0 +1,23 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - ../../base
+  - ../../app
+patches:
+  - path: patch-nodeclass.yaml
+
+  - path: patch-deployment-api.yaml
+  - path: patch-deployment-app.yaml
+  - path: patch-ingress.yaml
+  - path: patch-secret.yaml
+  - path: patch-serviceaccount-alb.yaml
+  - path: patch-serviceaccount-app.yaml
+
+transformers:
+  - |-
+    apiVersion: builtin
+    kind: NamespaceTransformer
+    metadata:
+      name: aws-load-balancer-controller
+      namespace: dev
+    unsetOnly: true

@@ -22,6 +22,7 @@ module "eks" {
       before_compute = true
     }
   }
+
   security_group_additional_rules = {
     allow_from_bastion = {
       description              = "Allow access from bastion host"
@@ -45,7 +46,6 @@ module "eks" {
         # Used to ensure Karpenter runs on nodes that it does not manage
         "karpenter.sh/controller" = "true"
       }
-      key_name = "temp-eks-node" # TODO: remove before production
     }
   }
 

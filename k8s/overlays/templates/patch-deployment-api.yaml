@@ -1,0 +1,17 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stocks-api
+spec:
+  template:
+    spec:
+      initContainers:
+      - name: db-seed
+        env:
+        - name: MYSQL_HOST
+          value: ${RDS_ENDPOINT}
+      containers:
+      - name: stocks-api
+        env:
+        - name: DB_CONNSTR
+          value: "jdbc:mysql://${RDS_ENDPOINT}:3306/stocks"

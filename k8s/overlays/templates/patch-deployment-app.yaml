@@ -1,0 +1,14 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stocks-app
+spec:
+  replicas: 1
+  template:
+    spec:
+      containers:
+      - name: stocks-app
+        env:
+        - name: REACT_APP_APIHOSTPORT
+          value: ${DOMAIN_NAME}
+
