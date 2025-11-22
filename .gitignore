@@ -36,3 +36,6 @@ override.tf.json
 .terraformrc
 terraform.rc
 .vscode/
+
+# Ignore MacOS folder attributes
+.DS_Store
